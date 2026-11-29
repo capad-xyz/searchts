@@ -1,11 +1,11 @@
 {
- "built": "2026-11-22",
+ "built": "2026-11-29",
  "repo": "capad-xyz/searchts",
  "summary": {
-  "prs": 244,
-  "notes": 481,
+  "prs": 245,
+  "notes": 482,
   "real": 84,
-  "skip": 287,
+  "skip": 288,
   "real_fates": {
    "open": 48,
    "still applies": 5,
@@ -18,7 +18,7 @@
   },
   "real_fixed_or_resolved": 20,
   "hops": {
-   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 5,
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 6,
    "nous:reflection/beam-1.0-501b-a23b:free": 182,
    "nous:poolside/laguna-s-2.1:free": 148,
    "openrouter:nvidia/nemotron-3-super-120b-a12b:free": 2,
@@ -46,9 +46,40 @@
    "rate limit": 2
   },
   "caps_fired_total": 31,
-  "reasoning_tokens_median": 833
+  "reasoning_tokens_median": 834.0
  },
  "entries": [
+  {
+   "pr": 533,
+   "title": "chore(hare): ledger 2026-11-22",
+   "state": "merged",
+   "files": [],
+   "notes": [
+    {
+     "at": "2026-11-22T10:46:59Z",
+     "url": "https://github.com/capad-xyz/searchts/pull/533#pullrequestreview-6011831576",
+     "hop": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "effort": "low",
+     "cost": "10,398 prompt + 1,800 answer + 1,543 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 47 s",
+     "cut": "",
+     "caps": "",
+     "caps_fired": "",
+     "findings": 1,
+     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nWeekly ledger rebuild. Only generated artifacts updated; no package code.\n1. **ledger** docs/hare-ledger.json and docs/hare-ledger.md regenerated from Hare notes, scores, fates and resolved threads.\n\nCI on `a580071`: green.\n\nIntent: Rebuild the weekly findings ledger and the rules block in HARE.md from the past week of Hare activity.\n\n**Verdict:** Ship (CI green, no real findings). The diff matches what the deterministic script produces: new PR #532 added, counts updated, model hop tallies incremented. No behavior change, no version bump. Safe to ship.\n\n### Findings\n\n<details>\n<summary>🟡 1 skip finding</summary>\n\n#### 🟡 skip · `scripts/hare_ledger.py`\n\n**Issue:** The generator still has the pluralization bug (\"1 notes cut at the budget\") noted in #253 and #383, though this run's count is 35 so the output is correct.\n\n**Fix:** later. Fix the pluralization in scripts/hare_ledger.py when the count is 1.\n\n</details>\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `a580071`\n- tests on `a580071`: not run (no affected test file in this diff)\n- CI → green\n- test-full / wheel-gate skipped by design\n- cost: 10,398 prompt + 1,800 answer + 1,543 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 47 s\n- caps: 12,000 reasoning tokens, 3,600s wall clock, 6 attempts, 6 used; none fired\n\n</details>\n\n<details>\n<summary>🐰 how to answer Hare</summary>\n\n- **Verdict:** the word is the Action's: Hold for a real finding or red CI, Wait while CI is still running, Ship otherwise. The sentence after it is the model's case.\n- **One-click fix:** a bubble with a suggestion has a Commit suggestion button. Add several to a batch and commit once, so Hare runs once.\n- **Tell Hare how it did:** comment `/hare score 1..5 <why>` on this note, or `/hare fate <path:line> fixed|wrong|wontfix <why>` on one finding. Hare records both and posts nothing.\n- **Ask again:** `/hare` reviews again, `/hare think` (or `/hare deep`) with thinking on. Hare answers at once with 🐇, or 🐢 when thinking, and removes it when the note lands. Re-run on Hare's check reviews again too. A push reviews again too, and the Since section says what became of each finding.\n- **What Hare remembers:** every finding goes into [the ledger](https://github.com/capad-xyz/searchts/blob/main/docs/hare-ledger.md); a score of 2 or less with a reason becomes a rule in [HARE.md](https://github.com/capad-xyz/searchts/blob/main/HARE.md). Both are rebuilt every Sunday.\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | low |\n"
+    }
+   ],
+   "findings": [
+    {
+     "loc": "scripts/hare_ledger.py",
+     "sev": "skip",
+     "issue": "The generator still has the pluralization bug (\"1 notes cut at the budget\") noted in #253 and #383, though this run's count is 35 so the output is correct.",
+     "fate": "open",
+     "first": "2026-11-22T10:46:59Z"
+    }
+   ],
+   "scores": [],
+   "needed": 0
+  },
   {
    "pr": 532,
    "title": "chore(hare): ledger 2026-11-15",
