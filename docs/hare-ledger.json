@@ -1,11 +1,11 @@
 {
- "built": "2026-11-29",
+ "built": "2026-12-06",
  "repo": "capad-xyz/searchts",
  "summary": {
   "prs": 245,
-  "notes": 482,
+  "notes": 481,
   "real": 84,
-  "skip": 288,
+  "skip": 287,
   "real_fates": {
    "open": 48,
    "still applies": 5,
@@ -18,7 +18,7 @@
   },
   "real_fixed_or_resolved": 20,
   "hops": {
-   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 6,
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 7,
    "nous:reflection/beam-1.0-501b-a23b:free": 182,
    "nous:poolside/laguna-s-2.1:free": 148,
    "openrouter:nvidia/nemotron-3-super-120b-a12b:free": 2,
@@ -29,13 +29,12 @@
    "openrouter:qwen/qwen3.8-27b:free": 51,
    "openrouter:nvidia/nemotron-3.5-lightning:free": 8,
    "nous:inclusionai/ling-3.0-flash-sante:free": 1,
-   "gemini:gemini-3.1-flash-lite": 3,
+   "gemini:gemini-3.1-flash-lite": 2,
    "openrouter:nex-agi/nex-n2.5-pro:free": 2,
    "openrouter:qwen/qwen3.8-27b:free · deep": 3,
    "nous:meituan/longcat-2.5-preview:free · deep": 1,
    "openrouter:stealth/space-bunny-alpha": 6,
-   "openrouter:poolside/laguna-s-2.1:free": 2,
-   "gemini:gemini-3.1-flash-lite · deep": 1
+   "openrouter:poolside/laguna-s-2.1:free": 2
   },
   "scores": 46,
   "score_avg": 3.67,
@@ -46,9 +45,40 @@
    "rate limit": 2
   },
   "caps_fired_total": 31,
-  "reasoning_tokens_median": 834.0
+  "reasoning_tokens_median": 835
  },
  "entries": [
+  {
+   "pr": 534,
+   "title": "chore(hare): ledger 2026-11-29",
+   "state": "merged",
+   "files": [],
+   "notes": [
+    {
+     "at": "2026-11-29T11:32:53Z",
+     "url": "https://github.com/capad-xyz/searchts/pull/534#pullrequestreview-6102681443",
+     "hop": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "effort": "low",
+     "cost": "10,641 prompt + 953 answer + 703 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 16 s",
+     "cut": "",
+     "caps": "",
+     "caps_fired": "",
+     "findings": 1,
+     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nWeekly ledger rebuild. Only generated artifacts updated; no package code.\n1. **ledger** docs/hare-ledger.json and docs/hare-ledger.md regenerated from Hare notes, scores, fates and resolved threads.\n\nCI on `14b4f24`: green.\n\nIntent: Rebuild the weekly findings ledger and the rules block in HARE.md from the past week of Hare activity.\n\n**Verdict:** Ship (CI green, no real findings). The diff matches what the deterministic script produces: new PR #533 added, counts updated, model hop tallies incremented. No behavior change, no version bump. Safe to ship.\n\n### Findings\n\n<details>\n<summary>🟡 1 skip finding</summary>\n\n#### 🟡 skip · `scripts/hare_ledger.py`\n\n**Issue:** The generator still has the pluralization bug (\"1 notes cut at the budget\") noted in #253 and #383, though this run's count is 35 so the output is correct.\n\n**Fix:** later. Fix the pluralization in scripts/hare_ledger.py when the count is 1.\n\n</details>\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `14b4f24`\n- tests on `14b4f24`: not run (no affected test file in this diff)\n- CI → green\n- test-full / wheel-gate skipped by design\n- cost: 10,641 prompt + 953 answer + 703 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 16 s\n- caps: 12,000 reasoning tokens, 3,600s wall clock, 6 attempts, 6 used; none fired\n\n</details>\n\n<details>\n<summary>🐰 how to answer Hare</summary>\n\n- **Verdict:** the word is the Action's: Hold for a real finding or red CI, Wait while CI is still running, Ship otherwise. The sentence after it is the model's case.\n- **One-click fix:** a bubble with a suggestion has a Commit suggestion button. Add several to a batch and commit once, so Hare runs once.\n- **Tell Hare how it did:** comment `/hare score 1..5 <why>` on this note, or `/hare fate <path:line> fixed|wrong|wontfix <why>` on one finding. Hare records both and posts nothing.\n- **Ask again:** `/hare` reviews again, `/hare think` (or `/hare deep`) with thinking on. Hare answers at once with 🐇, or 🐢 when thinking, and removes it when the note lands. Re-run on Hare's check reviews again too. A push reviews again too, and the Since section says what became of each finding.\n- **What Hare remembers:** every finding goes into [the ledger](https://github.com/capad-xyz/searchts/blob/main/docs/hare-ledger.md); a score of 2 or less with a reason becomes a rule in [HARE.md](https://github.com/capad-xyz/searchts/blob/main/HARE.md). Both are rebuilt every Sunday.\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | low |\n"
+    }
+   ],
+   "findings": [
+    {
+     "loc": "scripts/hare_ledger.py",
+     "sev": "skip",
+     "issue": "The generator still has the pluralization bug (\"1 notes cut at the budget\") noted in #253 and #383, though this run's count is 35 so the output is correct.",
+     "fate": "open",
+     "first": "2026-11-29T11:32:53Z"
+    }
+   ],
+   "scores": [],
+   "needed": 0
+  },
   {
    "pr": 533,
    "title": "chore(hare): ledger 2026-11-22",
@@ -11582,56 +11612,6 @@
      "issue": "The `ledger_block` function imports `hare_ledger` inside the function to avoid circular imports. This is a standard workaround but worth noting.",
      "fate": "open",
      "first": "2026-10-03T22:29:33Z"
-    }
-   ],
-   "scores": [],
-   "needed": 0
-  },
-  {
-   "pr": 244,
-   "title": "ci(hare): near the limit, wrap up instead of throwing the answer away",
-   "state": "merged",
-   "files": [],
-   "notes": [
-    {
-     "at": "2026-10-03T22:09:53Z",
-     "url": "https://github.com/capad-xyz/searchts/pull/244#pullrequestreview-5402987918",
-     "hop": "gemini:gemini-3.1-flash-lite",
-     "effort": "high",
-     "cost": "11,670 prompt + 183 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite`, 17 s",
-     "cut": "",
-     "caps": "",
-     "caps_fired": "",
-     "findings": 1,
-     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nHare stops throwing away long reviews. It now streams, cuts at a seam, and stitches the finish.\n\nCI on `d25ba95`: still running.\n\nIntent: Implement streaming and continuation for Hare LLM calls to prevent discarding long reviews at the token limit.\n\n### Findings\n\n#### 🟡 skip · `scripts/hare_r1.py:67`\n\n**Issue:** The new constants are defined but not grouped with existing HARE_ settings.\n\n**Fix:** later. Move the new streaming constants block to be adjacent to other HARE_ configuration variables.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `d25ba95`\n- CI version-sync / typecheck / mcp2-compat / lint → green\n- CI test → in_progress\n- test-full / wheel-gate skipped by design\n- cost: 11,670 prompt + 183 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite`, 17 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `gemini:gemini-3.1-flash-lite` | high |\n"
-    },
-    {
-     "at": "2026-10-03T22:20:13Z",
-     "url": "https://github.com/capad-xyz/searchts/pull/244#pullrequestreview-5403046663",
-     "hop": "gemini:gemini-3.1-flash-lite · deep",
-     "effort": "high",
-     "cost": "11,685 prompt + 165 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite · deep`, 18 s",
-     "cut": "",
-     "caps": "",
-     "caps_fired": "",
-     "findings": 1,
-     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nHare stops throwing away long reviews by streaming and stitching partials.\n\nCI on `d25ba95`: green.\n\nIntent: Prevent review loss when the model hits token limits by streaming and using a continuation call.\n\n### Findings\n\n#### 🟡 skip · `scripts/hare_r1.py:845`\n\n**Issue:** The `LAST_USAGE` update logic for the continuation call assumes `prompt_tokens` is always present in the tail usage.\n\n**Fix:** later. Add a fallback for `prompt_tokens` when updating `LAST_USAGE`.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `d25ba95`\n- CI version-sync / typecheck / mcp2-compat / test / lint → green\n- test-full / wheel-gate skipped by design\n- cost: 11,685 prompt + 165 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite · deep`, 18 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `gemini:gemini-3.1-flash-lite · deep` | high |\n"
-    }
-   ],
-   "findings": [
-    {
-     "loc": "scripts/hare_r1.py:67",
-     "sev": "skip",
-     "issue": "The new constants are defined but not grouped with existing HARE_ settings.",
-     "fate": "open",
-     "first": "2026-10-03T22:09:53Z"
-    },
-    {
-     "loc": "scripts/hare_r1.py:845",
-     "sev": "skip",
-     "issue": "The `LAST_USAGE` update logic for the continuation call assumes `prompt_tokens` is always present in the tail usage.",
-     "fate": "open",
-     "first": "2026-10-03T22:20:13Z"
     }
    ],
    "scores": [],
