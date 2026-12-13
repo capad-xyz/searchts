@@ -1,11 +1,11 @@
 {
- "built": "2026-12-06",
+ "built": "2026-12-13",
  "repo": "capad-xyz/searchts",
  "summary": {
   "prs": 245,
-  "notes": 481,
+  "notes": 482,
   "real": 84,
-  "skip": 287,
+  "skip": 286,
   "real_fates": {
    "open": 48,
    "still applies": 5,
@@ -18,7 +18,7 @@
   },
   "real_fixed_or_resolved": 20,
   "hops": {
-   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 7,
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 9,
    "nous:reflection/beam-1.0-501b-a23b:free": 182,
    "nous:poolside/laguna-s-2.1:free": 148,
    "openrouter:nvidia/nemotron-3-super-120b-a12b:free": 2,
@@ -29,7 +29,7 @@
    "openrouter:qwen/qwen3.8-27b:free": 51,
    "openrouter:nvidia/nemotron-3.5-lightning:free": 8,
    "nous:inclusionai/ling-3.0-flash-sante:free": 1,
-   "gemini:gemini-3.1-flash-lite": 2,
+   "gemini:gemini-3.1-flash-lite": 1,
    "openrouter:nex-agi/nex-n2.5-pro:free": 2,
    "openrouter:qwen/qwen3.8-27b:free · deep": 3,
    "nous:meituan/longcat-2.5-preview:free · deep": 1,
@@ -45,9 +45,103 @@
    "rate limit": 2
   },
   "caps_fired_total": 31,
-  "reasoning_tokens_median": 835
+  "reasoning_tokens_median": 834.0
  },
  "entries": [
+  {
+   "pr": 501,
+   "title": "chore: bump curl-cffi from 0.16.0 to 0.17.0",
+   "state": "open",
+   "files": [],
+   "notes": [
+    {
+     "at": "2026-12-11T01:10:40Z",
+     "url": "https://github.com/capad-xyz/searchts/pull/501#pullrequestreview-6291195149",
+     "hop": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "effort": "low",
+     "cost": "17,160 prompt + 958 answer + 662 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 14 s",
+     "cut": "",
+     "caps": "",
+     "caps_fired": "",
+     "findings": 1,
+     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nDependency bump: curl-cffi 0.16.0 → 0.17.0 with a type annotation tweak.\n\n1. **constraints** curl-cffi pinned to 0.17.0 (security: brotoli 1.2.1, certifi update).\n2. **unlocker** proxy_kwargs type widened from `Dict[str, object]` to `Dict[str, Any]`.\n\nCI on `3335b5f`: green.\n\nIntent: Upgrade curl-cffi for security fixes and new fingerprints; adjust a type hint to match.\n\n**Verdict:** Ship (CI green, no real findings). The version bump brings legitimate security updates (http2shell mitigation, compromised cert removal) and the type change is a harmless widening for a proxy dict passed to an external library. No tests ran (pip install failed in the Hare environment), so compatibility is unproven, but the diff itself is minimal and low-risk. Ship if CI passes on the real runner.\n\n### Findings\n\n<details>\n<summary>🟡 1 skip finding</summary>\n\n#### 🟡 skip · `searchts/unlocker.py:1527`\n\n**Issue:** Type annotation widened from `Dict[str, object]` to `Dict[str, Any]` for proxy_kwargs. `Any` is less precise than `object` but acceptable for a dict passed to curl-cffi.\n\n**Fix:** no.\n\n</details>\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `3335b5f`\n- tests on `3335b5f`: not run (pip install failed: ERROR: .hare-head/capad-xyz-searchts-3335b5f[dev] is not a valid editable requirement. It should either be a path to a local project or a VCS URL (beginning wit)\n- CI lint / test (windows-latest) / mcp2-compat / test (ubuntu-latest) / typecheck / test (macos-latest) / version-sync → green\n- CI read again when it finished (01:13 UTC); the note above was updated, the model's words were not\n- test-full / wheel-gate skipped by design\n- cost: 17,160 prompt + 958 answer + 662 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 14 s\n- graph: 30 files from the repo, 19,942 characters\n- caps: 12,000 reasoning tokens, 3,600s wall clock, 6 attempts, 6 used; none fired\n\n</details>\n\n<details>\n<summary>🐰 how to answer Hare</summary>\n\n- **Verdict:** the word is the Action's: Hold for a real finding or red CI, Wait while CI is still running, Ship otherwise. The sentence after it is the model's case.\n- **One-click fix:** a bubble with a suggestion has a Commit suggestion button. Add several to a batch and commit once, so Hare runs once.\n- **Tell Hare how it did:** comment `/hare score 1..5 <why>` on this note, or `/hare fate <path:line> fixed|wrong|wontfix <why>` on one finding. Hare records both and posts nothing.\n- **Ask again:** `/hare` reviews again, `/hare think` (or `/hare deep`) with thinking on. Hare answers at once with 🐇, or 🐢 when thinking, and removes it when the note lands. Re-run on Hare's check reviews again too. A push reviews again too, and the Since section says what became of each finding.\n- **What Hare remembers:** every finding goes into [the ledger](https://github.com/capad-xyz/searchts/blob/main/docs/hare-ledger.md); a score of 2 or less with a reason becomes a rule in [HARE.md](https://github.com/capad-xyz/searchts/blob/main/HARE.md). Both are rebuilt every Sunday.\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | low |\n"
+    }
+   ],
+   "findings": [
+    {
+     "loc": "searchts/unlocker.py:1527",
+     "sev": "skip",
+     "issue": "Type annotation widened from `Dict[str, object]` to `Dict[str, Any]` for proxy_kwargs. `Any` is less precise than `object` but acceptable for a dict passed to curl-cffi.",
+     "fate": "open",
+     "first": "2026-12-11T01:10:40Z"
+    }
+   ],
+   "scores": [],
+   "needed": 1
+  },
+  {
+   "pr": 502,
+   "title": "chore: bump types-pyyaml from 6.0.12.20260815 to 6.0.12.20260906",
+   "state": "merged",
+   "files": [],
+   "notes": [],
+   "findings": [],
+   "scores": [],
+   "needed": 1
+  },
+  {
+   "pr": 499,
+   "title": "chore: bump pytest from 8.0.0 to 9.2.0",
+   "state": "merged",
+   "files": [],
+   "notes": [],
+   "findings": [],
+   "scores": [],
+   "needed": 2
+  },
+  {
+   "pr": 500,
+   "title": "ci: bump actions/setup-python from 5 to 7",
+   "state": "merged",
+   "files": [],
+   "notes": [],
+   "findings": [],
+   "scores": [],
+   "needed": 1
+  },
+  {
+   "pr": 498,
+   "title": "ci: bump actions/upload-artifact from 4 to 7",
+   "state": "merged",
+   "files": [],
+   "notes": [],
+   "findings": [],
+   "scores": [],
+   "needed": 1
+  },
+  {
+   "pr": 535,
+   "title": "chore(hare): ledger 2026-12-06",
+   "state": "merged",
+   "files": [],
+   "notes": [
+    {
+     "at": "2026-12-06T11:27:44Z",
+     "url": "https://github.com/capad-xyz/searchts/pull/535#pullrequestreview-6210342862",
+     "hop": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "effort": "low",
+     "cost": "12,541 prompt + 799 answer + 657 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 22 s",
+     "cut": "",
+     "caps": "",
+     "caps_fired": "",
+     "findings": 0,
+     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nWeekly ledger rebuild. Only generated artifacts updated; no package code.\n1. **ledger** docs/hare-ledger.json and docs/hare-ledger.md regenerated from Hare notes, scores, fates and resolved threads.\n\nCI on `530124a`: green.\n\nIntent: Rebuild the weekly findings ledger and the rules block in HARE.md from the past week of Hare activity.\n\n**Verdict:** Ship (CI green, no real findings). The diff matches what the deterministic script produces: new PR #534 added, old PR #244 dropped, counts updated, model hop tallies incremented. No behavior change, no version bump. Safe to ship.\n\n### Findings\n\nNo line findings.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `530124a`\n- tests on `530124a`: not run (no affected test file in this diff)\n- CI → green\n- test-full / wheel-gate skipped by design\n- cost: 12,541 prompt + 799 answer + 657 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 22 s\n- caps: 12,000 reasoning tokens, 3,600s wall clock, 6 attempts, 6 used; none fired\n\n</details>\n\n<details>\n<summary>🐰 how to answer Hare</summary>\n\n- **Verdict:** the word is the Action's: Hold for a real finding or red CI, Wait while CI is still running, Ship otherwise. The sentence after it is the model's case.\n- **One-click fix:** a bubble with a suggestion has a Commit suggestion button. Add several to a batch and commit once, so Hare runs once.\n- **Tell Hare how it did:** comment `/hare score 1..5 <why>` on this note, or `/hare fate <path:line> fixed|wrong|wontfix <why>` on one finding. Hare records both and posts nothing.\n- **Ask again:** `/hare` reviews again, `/hare think` (or `/hare deep`) with thinking on. Hare answers at once with 🐇, or 🐢 when thinking, and removes it when the note lands. Re-run on Hare's check reviews again too. A push reviews again too, and the Since section says what became of each finding.\n- **What Hare remembers:** every finding goes into [the ledger](https://github.com/capad-xyz/searchts/blob/main/docs/hare-ledger.md); a score of 2 or less with a reason becomes a rule in [HARE.md](https://github.com/capad-xyz/searchts/blob/main/HARE.md). Both are rebuilt every Sunday.\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | low |\n"
+    }
+   ],
+   "findings": [],
+   "scores": [],
+   "needed": 0
+  },
   {
    "pr": 534,
    "title": "chore(hare): ledger 2026-11-29",
@@ -531,16 +625,6 @@
    "needed": 0
   },
   {
-   "pr": 499,
-   "title": "chore: bump pytest from 8.0.0 to 9.2.0",
-   "state": "open",
-   "files": [],
-   "notes": [],
-   "findings": [],
-   "scores": [],
-   "needed": 2
-  },
-  {
    "pr": 508,
    "title": "chore(main): release 0.26.1",
    "state": "merged",
@@ -690,46 +774,6 @@
    "findings": [],
    "scores": [],
    "needed": 0
-  },
-  {
-   "pr": 501,
-   "title": "chore: bump curl-cffi from 0.16.0 to 0.17.0",
-   "state": "open",
-   "files": [],
-   "notes": [],
-   "findings": [],
-   "scores": [],
-   "needed": 1
-  },
-  {
-   "pr": 500,
-   "title": "ci: bump actions/setup-python from 5 to 7",
-   "state": "open",
-   "files": [],
-   "notes": [],
-   "findings": [],
-   "scores": [],
-   "needed": 1
-  },
-  {
-   "pr": 502,
-   "title": "chore: bump types-pyyaml from 6.0.12.20260815 to 6.0.12.20260906",
-   "state": "open",
-   "files": [],
-   "notes": [],
-   "findings": [],
-   "scores": [],
-   "needed": 1
-  },
-  {
-   "pr": 498,
-   "title": "ci: bump actions/upload-artifact from 4 to 7",
-   "state": "open",
-   "files": [],
-   "notes": [],
-   "findings": [],
-   "scores": [],
-   "needed": 1
   },
   {
    "pr": 497,
@@ -11576,44 +11620,6 @@
     }
    ],
    "findings": [],
-   "scores": [],
-   "needed": 0
-  },
-  {
-   "pr": 246,
-   "title": "ci(hare): the findings ledger, and /hare score",
-   "state": "merged",
-   "files": [],
-   "notes": [
-    {
-     "at": "2026-10-03T22:29:33Z",
-     "url": "https://github.com/capad-xyz/searchts/pull/246#pullrequestreview-5403115893",
-     "hop": "gemini:gemini-3.1-flash-lite",
-     "effort": "medium",
-     "cost": "28,829 prompt + 248 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite`, 13 s",
-     "cut": "",
-     "caps": "",
-     "caps_fired": "",
-     "findings": 2,
-     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nA ledger for Hare's memory. No more amnesia.\n\nCI on `932f5b8`: green.\n\nIntent: Implement a findings ledger to track Hare's review history and owner feedback.\n\n### Findings\n\n#### 🟡 skip · `scripts/hare_ledger.py:126`\n\n**Issue:** The `render_md` function calculates a percentage using integer division, which is safe due to the `if summary['real']` check, but it could be cleaner.\n\n**Fix:** later. Use a helper or f-string formatting for the percentage calculation.\n\n#### 🟡 skip · `scripts/hare_r1.py:1113`\n\n**Issue:** The `ledger_block` function imports `hare_ledger` inside the function to avoid circular imports. This is a standard workaround but worth noting.\n\n**Fix:** no. Keep as is.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `932f5b8`\n- CI typecheck / test / lint / version-sync / mcp2-compat → green\n- test-full / wheel-gate skipped by design\n- cost: 28,829 prompt + 248 answer + 0 reasoning tokens on `gemini:gemini-3.1-flash-lite`, 13 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `gemini:gemini-3.1-flash-lite` | medium |\n"
-    }
-   ],
-   "findings": [
-    {
-     "loc": "scripts/hare_ledger.py:126",
-     "sev": "skip",
-     "issue": "The `render_md` function calculates a percentage using integer division, which is safe due to the `if summary['real']` check, but it could be cleaner.",
-     "fate": "open",
-     "first": "2026-10-03T22:29:33Z"
-    },
-    {
-     "loc": "scripts/hare_r1.py:1113",
-     "sev": "skip",
-     "issue": "The `ledger_block` function imports `hare_ledger` inside the function to avoid circular imports. This is a standard workaround but worth noting.",
-     "fate": "open",
-     "first": "2026-10-03T22:29:33Z"
-    }
-   ],
    "scores": [],
    "needed": 0
   }
