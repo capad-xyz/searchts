@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13",
+ "built": "2026-12-20",
  "repo": "capad-xyz/searchts",
  "summary": {
   "prs": 245,
@@ -18,7 +18,7 @@
   },
   "real_fixed_or_resolved": 20,
   "hops": {
-   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 9,
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": 10,
    "nous:reflection/beam-1.0-501b-a23b:free": 182,
    "nous:poolside/laguna-s-2.1:free": 148,
    "openrouter:nvidia/nemotron-3-super-120b-a12b:free": 2,
@@ -26,7 +26,7 @@
    "nous:poolside/laguna-s-2.1:free · deep": 1,
    "groq:openai/gpt-oss-120b": 10,
    "groq:openai/gpt-oss-120b · deep": 1,
-   "openrouter:qwen/qwen3.8-27b:free": 51,
+   "openrouter:qwen/qwen3.8-27b:free": 50,
    "openrouter:nvidia/nemotron-3.5-lightning:free": 8,
    "nous:inclusionai/ling-3.0-flash-sante:free": 1,
    "gemini:gemini-3.1-flash-lite": 1,
@@ -45,9 +45,32 @@
    "rate limit": 2
   },
   "caps_fired_total": 31,
-  "reasoning_tokens_median": 834.0
+  "reasoning_tokens_median": 829.0
  },
  "entries": [
+  {
+   "pr": 536,
+   "title": "chore(hare): ledger 2026-12-13",
+   "state": "merged",
+   "files": [],
+   "notes": [
+    {
+     "at": "2026-12-13T17:03:58Z",
+     "url": "https://github.com/capad-xyz/searchts/pull/536#pullrequestreview-6321050526",
+     "hop": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "effort": "low",
+     "cost": "14,355 prompt + 702 answer + 545 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 21 s",
+     "cut": "",
+     "caps": "",
+     "caps_fired": "",
+     "findings": 0,
+     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nWeekly ledger rebuild. Only generated artifacts updated; no package code.\n\n1. **ledger** docs/hare-ledger.json and docs/hare-ledger.md regenerated from Hare notes, scores, fates and resolved threads.\n\nCI on `7e63ddd`: green.\n\nIntent: Rebuild the weekly findings ledger and the rules block in HARE.md from the past week of Hare activity.\n\n**Verdict:** Ship (CI green, no real findings). The diff matches what the deterministic script produces: new PR #501 added with its Hare note, previous ledger run #535 added, old PR #246 dropped, counts updated, model hop tallies incremented. No behavior change, no version bump. Safe to ship.\n\n### Findings\n\nNo line findings.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `7e63ddd`\n- tests on `7e63ddd`: not run (no affected test file in this diff)\n- CI → green\n- test-full / wheel-gate skipped by design\n- cost: 14,355 prompt + 702 answer + 545 reasoning tokens on `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free`, 21 s\n- caps: 12,000 reasoning tokens, 3,600s wall clock, 6 attempts, 6 used; none fired\n\n</details>\n\n<details>\n<summary>🐰 how to answer Hare</summary>\n\n- **Verdict:** the word is the Action's: Hold for a real finding or red CI, Wait while CI is still running, Ship otherwise. The sentence after it is the model's case.\n- **One-click fix:** a bubble with a suggestion has a Commit suggestion button. Add several to a batch and commit once, so Hare runs once.\n- **Tell Hare how it did:** comment `/hare score 1..5 <why>` on this note, or `/hare fate <path:line> fixed|wrong|wontfix <why>` on one finding. Hare records both and posts nothing.\n- **Ask again:** `/hare` reviews again, `/hare think` (or `/hare deep`) with thinking on. Hare answers at once with 🐇, or 🐢 when thinking, and removes it when the note lands. Re-run on Hare's check reviews again too. A push reviews again too, and the Since section says what became of each finding.\n- **What Hare remembers:** every finding goes into [the ledger](https://github.com/capad-xyz/searchts/blob/main/docs/hare-ledger.md); a score of 2 or less with a reason becomes a rule in [HARE.md](https://github.com/capad-xyz/searchts/blob/main/HARE.md). Both are rebuilt every Sunday.\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | low |\n"
+    }
+   ],
+   "findings": [],
+   "scores": [],
+   "needed": 0
+  },
   {
    "pr": 501,
    "title": "chore: bump curl-cffi from 0.16.0 to 0.17.0",
@@ -11594,29 +11617,6 @@
      "caps_fired": "",
      "findings": 0,
      "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nA pass log and two doc fixes. Quiet. Accurate.\n\n1. **New log** `docs/hare-bot-log-2026-10-04.md`, 255 lines of Hare Bot's review passes that day.\n2. **AGENTS.md** trigger line now walks the current chain (Groq, OpenRouter, Nous, Gemini, Zen) instead of the old order.\n3. **PLAN.md** 6-of-6 empty line now says it was the 32,000-token run, not all three budgets.\n\nCI on `fa02c0f`: still running.\n\nIntent: File Hare Bot's own pass log for the day and fix the two stale doc lines the log flagged.\n\n### Findings\n\nNo line findings.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `fa02c0f`\n- CI lint / mcp2-compat / typecheck → green\n- CI version-sync → in_progress\n- CI test → in_progress\n- test-full / wheel-gate skipped by design\n- cost: 13,023 prompt + 3,780 answer + 3,620 reasoning tokens on `openrouter:qwen/qwen3.8-27b:free`, 33 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:qwen/qwen3.8-27b:free` | low |\n"
-    }
-   ],
-   "findings": [],
-   "scores": [],
-   "needed": 0
-  },
-  {
-   "pr": 249,
-   "title": "docs(plan): fold 2026-10-04, second pass: cadence, wrap-up, ledger, HARE.md",
-   "state": "merged",
-   "files": [],
-   "notes": [
-    {
-     "at": "2026-10-03T22:39:49Z",
-     "url": "https://github.com/capad-xyz/searchts/pull/249#pullrequestreview-5403182955",
-     "hop": "openrouter:qwen/qwen3.8-27b:free",
-     "effort": "low",
-     "cost": "8,878 prompt + 1,850 answer + 1,715 reasoning tokens on `openrouter:qwen/qwen3.8-27b:free`, 9 s",
-     "cut": "",
-     "caps": "",
-     "caps_fired": "",
-     "findings": 0,
-     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nDocs-only. PLAN catches up with seven merges from the evening. Quiet, accurate, no surprises.\n\n1. **R1c** failover chain reordered (Gemini to fallback), token budget bumped to 32k, big-diff tier added.\n2. **R1e** ticked, wrap-up sub-bullet added.\n3. **R2b / R2c** ticked with descriptions.\n4. **Log** new row for the second pass.\n\nCI on `0e2da56`: green.\n\nIntent: Fold the evening's seven merges into PLAN so the tracking doc matches what is actually built.\n\n### Findings\n\nNo line findings.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `0e2da56`\n- CI version-sync / typecheck / test / mcp2-compat / lint → green\n- test-full / wheel-gate skipped by design\n- cost: 8,878 prompt + 1,850 answer + 1,715 reasoning tokens on `openrouter:qwen/qwen3.8-27b:free`, 9 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:qwen/qwen3.8-27b:free` | low |\n"
     }
    ],
    "findings": [],
