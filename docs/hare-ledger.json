@@ -1,9 +1,9 @@
 {
- "built": "2026-12-20",
+ "built": "2026-12-27",
  "repo": "capad-xyz/searchts",
  "summary": {
   "prs": 245,
-  "notes": 482,
+  "notes": 481,
   "real": 84,
   "skip": 286,
   "real_fates": {
@@ -26,7 +26,7 @@
    "nous:poolside/laguna-s-2.1:free · deep": 1,
    "groq:openai/gpt-oss-120b": 10,
    "groq:openai/gpt-oss-120b · deep": 1,
-   "openrouter:qwen/qwen3.8-27b:free": 50,
+   "openrouter:qwen/qwen3.8-27b:free": 49,
    "openrouter:nvidia/nemotron-3.5-lightning:free": 8,
    "nous:inclusionai/ling-3.0-flash-sante:free": 1,
    "gemini:gemini-3.1-flash-lite": 1,
@@ -39,15 +39,25 @@
   "scores": 46,
   "score_avg": 3.67,
   "cut_notes": 35,
-  "needed": 17,
+  "needed": 18,
   "caps_fired": {
    "reasoning retry": 29,
    "rate limit": 2
   },
   "caps_fired_total": 31,
-  "reasoning_tokens_median": 829.0
+  "reasoning_tokens_median": 825
  },
  "entries": [
+  {
+   "pr": 537,
+   "title": "chore(hare): ledger 2026-12-20",
+   "state": "merged",
+   "files": [],
+   "notes": [],
+   "findings": [],
+   "scores": [],
+   "needed": 1
+  },
   {
    "pr": 536,
    "title": "chore(hare): ledger 2026-12-13",
@@ -11597,29 +11607,6 @@
      "first": "2026-10-03T23:04:39Z"
     }
    ],
-   "scores": [],
-   "needed": 0
-  },
-  {
-   "pr": 251,
-   "title": "docs(hare): Hare Bot's pass log for 2026-10-04, and three lines it caught",
-   "state": "merged",
-   "files": [],
-   "notes": [
-    {
-     "at": "2026-10-03T23:03:46Z",
-     "url": "https://github.com/capad-xyz/searchts/pull/251#pullrequestreview-5403330357",
-     "hop": "openrouter:qwen/qwen3.8-27b:free",
-     "effort": "low",
-     "cost": "13,023 prompt + 3,780 answer + 3,620 reasoning tokens on `openrouter:qwen/qwen3.8-27b:free`, 33 s",
-     "cut": "",
-     "caps": "",
-     "caps_fired": "",
-     "findings": 0,
-     "body": "<!-- searchts-r1-review -->\n\n## Summary\n\nA pass log and two doc fixes. Quiet. Accurate.\n\n1. **New log** `docs/hare-bot-log-2026-10-04.md`, 255 lines of Hare Bot's review passes that day.\n2. **AGENTS.md** trigger line now walks the current chain (Groq, OpenRouter, Nous, Gemini, Zen) instead of the old order.\n3. **PLAN.md** 6-of-6 empty line now says it was the 32,000-token run, not all three budgets.\n\nCI on `fa02c0f`: still running.\n\nIntent: File Hare Bot's own pass log for the day and fix the two stale doc lines the log flagged.\n\n### Findings\n\nNo line findings.\n\n<details>\n<summary>🐰 checks & computer run</summary>\n\n- head `fa02c0f`\n- CI lint / mcp2-compat / typecheck → green\n- CI version-sync → in_progress\n- CI test → in_progress\n- test-full / wheel-gate skipped by design\n- cost: 13,023 prompt + 3,780 answer + 3,620 reasoning tokens on `openrouter:qwen/qwen3.8-27b:free`, 33 s\n\n</details>\n\n## Models\n\n| Role | Model | Effort |\n| --- | --- | --- |\n| reviewer | Hare (GitHub App) · purpose: review and report · `openrouter:qwen/qwen3.8-27b:free` | low |\n"
-    }
-   ],
-   "findings": [],
    "scores": [],
    "needed": 0
   }
