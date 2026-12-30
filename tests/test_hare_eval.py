@@ -69,8 +69,35 @@ def test_model_tables_follow_the_contribution_standard_and_handle_no_calls() -> 
     assert "| Role | Model | Effort | Purpose |" in models
     assert "| reviewer | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | max |" in models
     assert "| reviewer | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | high |" in models
+    assert "not always the strongest level" in models
+    assert "falls back to the high effort shape" in models
+    assert "no control where it cannot be disabled" in models
     empty = hare_eval.render_models([])
     assert "| ran | none, scripts/hare_eval.py | n/a | built the deterministic report; no model calls ran |" in empty
+
+
+def test_a_provider_with_an_empty_default_model_is_skipped_not_called(monkeypatch) -> None:
+    monkeypatch.setattr(hare_r1, "github_api", _gh)
+    asked: list[tuple[str, str]] = []
+
+    def call(base, key, model, messages, opts, timeout=0):
+        asked.append((base, model))
+        return json.dumps({"summary": "s", "findings": []})
+
+    assert hare_eval.first_model("nous") == ""
+    rows = hare_eval.run(
+        [CASE], ["nous", "groq"], ["off", "max"], {"nous": "nk", "groq": "gk"}, "t", "o", "r",
+        call=call, pause=lambda s: None,
+    )
+    assert len(rows) == 2 and {r["provider"] for r in rows} == {"groq"}
+    assert [model for _, model in asked] == [hare_r1.HARE_GROQ_DEFAULT, hare_r1.HARE_GROQ_DEFAULT]
+    asked.clear()
+    rows = hare_eval.run(
+        [CASE], ["nous"], ["off"], {"nous": "nk"}, "t", "o", "r",
+        call=call, pause=lambda s: None, models={"nous": "upstage/solar-mini-4-5:free"},
+    )
+    assert len(rows) == 1 and rows[0]["provider"] == "nous" and rows[0]["model"] == "upstage/solar-mini-4-5:free"
+    assert asked == [(hare_r1.NOUS_BASE, "upstage/solar-mini-4-5:free")]
 
 
 def test_a_failed_case_or_call_is_reported_not_fatal(monkeypatch) -> None:

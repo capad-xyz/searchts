@@ -182,6 +182,27 @@ def test_note_meta_reads_the_v1_note_shape_too() -> None:
     assert hare_ledger.note_meta(v1)["hop"] == "nous:stealth/space-bunny-alpha" and hare_ledger.note_meta(v1)["effort"] == "low"
 
 
+def test_note_meta_reads_the_current_reviewer_row_and_the_legacy_row() -> None:
+    body = hare_r1.render_comment(
+        "nous:poolside/laguna-s-2.1:free", "high", "ship", [], "ok", [], "Adds a log row.", "abc1234", ["lint", "test"]
+    )
+    assert "| reviewer (Hare GitHub App) | `nous:poolside/laguna-s-2.1:free` | high | reviewed this PR and reported findings |" in body
+    meta = hare_ledger.note_meta(body)
+    assert (meta["hop"], meta["effort"]) == ("nous:poolside/laguna-s-2.1:free", "high")
+    legacy = hare_ledger.note_meta(NOTE_1)
+    assert (legacy["hop"], legacy["effort"]) == ("gemini:gemini-3.1-flash-lite", "high")
+    e = hare_ledger.pr_rows(
+        {"number": 9, "state": "open"},
+        [{"body": body, "submitted_at": "2026-10-05T00:00:00Z"}],
+        [],
+        [],
+    )
+    assert (e["notes"][0]["hop"], e["notes"][0]["effort"]) == ("nous:poolside/laguna-s-2.1:free", "high")
+    s = hare_ledger.summarize([e])
+    assert s["hops"] == {"nous:poolside/laguna-s-2.1:free": 1}
+    assert "| `nous:poolside/laguna-s-2.1:free` | 1 |" in hare_ledger.render_md([e], s, "2026-10-05")
+
+
 BOT_NOTE = """<!-- harebot:review head=a747bad8d161ac4107b54023b174aa144a447970 -->
 🐰 **Hare Bot** · review and report
 

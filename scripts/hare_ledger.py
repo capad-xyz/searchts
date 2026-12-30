@@ -260,7 +260,9 @@ def findings_of(body: str) -> list[dict[str, str]]:
 def note_meta(body: str) -> dict[str, Any]:
     """Hop, effort, cost, cut and caps from one note's fold and Models row."""
     out: dict[str, Any] = {"hop": "", "effort": "", "cost": "", "cut": "", "caps": "", "caps_fired": ""}
-    m = re.search(r"\| reviewer \|[^|]*`([^`]+)`[^|]*\| (\w+) \|", body or "")
+    # Two Models row shapes: current `| reviewer (Hare GitHub App) | `model` | effort | purpose |`
+    # and older `| reviewer | ... `model` | effort |` plus the v1 prose line.
+    m = re.search(r"\| reviewer(?: \([^|]*\))? \|[^|\n]*`([^`]+)`[^|\n]*\| (\w+) \|", body or "")
     if m:
         out["hop"], out["effort"] = m.group(1), m.group(2)
     else:  # the v1 note shape: **ship** · `nous:slug` · effort low
