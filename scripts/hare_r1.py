@@ -470,9 +470,10 @@ def reasoning_options(
         return {"reasoning": {"effort": clamp_effort(level, efforts), "exclude": True}}
     return {}
 
-# Fixed list, not a router. Read against the live free catalogs on 2026-10-20:
-# OpenRouter /api/v1/models (pricing 0/0), Nous /v1/models, Groq docs/models,
-# the Gemini free tier, and Zen by probe.
+# Fixed list, not a router. OpenRouter and Nous public free catalogs were
+# checked on 2026-12-31. The other providers keep the last checked pins noted
+# below. Catalog presence is not a successful-call probe; new candidates stay
+# behind the last probe-confirmed hop until `--probe-pins` can test them.
 # Groq: gpt-oss-120b sits after Nous and OpenRouter (#258, owner's call: it
 # answers in seconds and has missed what a slower reviewer caught). It answered
 # PR 239 and 240 (2026-10-03) and returned 413 on PR 235, whose prompt was
@@ -488,48 +489,21 @@ def reasoning_options(
 # OR may retain prompts (not training).
 HARE_GROQ_DEFAULT = "openai/gpt-oss-120b"
 HARE_GEMINI_DEFAULT = "gemini-3.8-flash,gemini-3.6-flash"
-# Re-checked against both live free catalogs on 2026-10-20. The old Nous pins
-# are gone: stepfun/step-5-preview:free is paid and inclusionai/ling-3.0-flash-
-# sante:free is no longer listed. LongCat 2.5 stays because it is the large
-# model the ledger has actually run, but it publishes no reasoning block, so it
-# is last behind every hop that does reason.
-#
-# Nous, strongest first:
-#   reflection/beam-1.0-501b-a23b:free  501B/23B, mandatory reasoning, default
-#       medium, low..max; cited SWE-bench 81.6, Terminal 80.1, SWE Pro 76.5.
-#   poolside/laguna-s-2.1:free          reasoning with no published dial; 1
-#       finding in 4 ledger notes, 6 s on the 2026-10-06 probe, and the hop that
-#       answered the 2026-10-20 PR #389 review (526 s model time, 3 attempts).
-#   stepfun/step-3.7-flash:free         mandatory reasoning, default medium,
-#       low..high; cited SWE-Bench Pro 56.3 and Terminal-Bench 2.1 59.5.
-#   meituan/longcat-2.5-preview:free    1M ctx, no reasoning block; last.
-HARE_NOUS_DEFAULT = (
-    "reflection/beam-1.0-501b-a23b:free,"
-    "poolside/laguna-s-2.1:free,"
-    "stepfun/step-3.7-flash:free,"
-    "meituan/longcat-2.5-preview:free"
-)
+# Nous /v1/models now lists only Solar Mini 4.5 among these free review models.
+# It is catalog-listed, not call-probed from this machine. Keep the old models
+# out of the default chain: they are absent from the live catalog.
+HARE_NOUS_DEFAULT = "upstage/solar-mini-4-5:free"
 # The owner's additive slot: whatever is set here is appended after every pin in
-# HARE_NOUS_DEFAULT. It defaults to empty because the ordered list above already
-# holds every free model worth running.
+# HARE_NOUS_DEFAULT. Add a pin here after a successful call probe.
 HARE_NOUS_EXTRA_DEFAULT = ""
-# OpenRouter, strongest first. The old Lightning hop is gone: it publishes no
-# effort ladder and no default, so it cannot be asked to stop thinking. Gemma
-# still 429s, Inkling still serves only agentic harnesses, and Laguna still 429s
-# on this gateway, so none of them return.
-#
-#   minimax/minimax-m3.1-flash:free    1M ctx, mandatory reasoning, default max,
-#       low..max; cited DeepSWE 73.7, CyberGym 82.2, AutomationBench 62.2,
-#       OSWorld 61.7, and adoption rank #3 with 798K users.
-#   nvidia/nemotron-3-ultra-550b-a55b:free  default high, none|medium|high,
-#       supports_max_tokens; SWE-bench Verified 71.9, Terminal-Bench 2.1 56.4,
-#       and the model that answered 5 of 5 Hare calls in the 2026-10-10 probe.
-#   nvidia/nemotron-3-super-120b-a12b:free  default medium, none|low|medium,
-#       supports_max_tokens; the bounded fallback behind Ultra.
+# OpenRouter, strongest first. MiniMax M3.1 Flash's free launch ended and
+# Nemotron Super is no longer free. Nemotron Ultra remains the last
+# probe-confirmed free hop. Intellect 4 and GLM 5.3 are current catalog-listed
+# reasoning candidates, but have not been call-probed here.
 HARE_OR_DEFAULT = (
-    "minimax/minimax-m3.1-flash:free,"
     "nvidia/nemotron-3-ultra-550b-a55b:free,"
-    "nvidia/nemotron-3-super-120b-a12b:free"
+    "prime-intellect/intellect-4:free,"
+    "z-ai/glm-5.3:free"
 )
 # Zen has no reachable free hop. On 2026-10-20 every free model tested, including
 # the new minimax-m3.1-flash-free and deepseek-v4.1-flash-free, returned HTTP 403
