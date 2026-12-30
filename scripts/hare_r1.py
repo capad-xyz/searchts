@@ -490,9 +490,9 @@ def reasoning_options(
 HARE_GROQ_DEFAULT = "openai/gpt-oss-120b"
 HARE_GEMINI_DEFAULT = "gemini-3.8-flash,gemini-3.6-flash"
 # Nous /v1/models now lists only Solar Mini 4.5 among these free review models.
-# It is catalog-listed, not call-probed from this machine. Keep the old models
-# out of the default chain: they are absent from the live catalog.
-HARE_NOUS_DEFAULT = "upstage/solar-mini-4-5:free"
+# It is catalog-listed, not call-probed from this machine, so leave the default
+# empty instead of putting an unproven model ahead of the known-working OR hop.
+HARE_NOUS_DEFAULT = ""
 # The owner's additive slot: whatever is set here is appended after every pin in
 # HARE_NOUS_DEFAULT. Add a pin here after a successful call probe.
 HARE_NOUS_EXTRA_DEFAULT = ""
@@ -1523,7 +1523,6 @@ def render_comment(
         run_lines.append(cost)
     findings_md = "\n\n".join(blocks)
     runs_md = "\n".join(run_lines)
-    who = f"Hare (GitHub App) · purpose: review and report · `{model}`"
     return _no_em(
         f"""{TOKEN}
 
@@ -1552,9 +1551,9 @@ Intent: {_no_em(_plain(aim)) or "(model did not say what the PR is for)"}
 
 ## Models
 
-| Role | Model | Effort |
-| --- | --- | --- |
-| reviewer | {who} | {effort} |
+| Role | Model | Effort | Purpose |
+| --- | --- | --- | --- |
+| reviewer (Hare GitHub App) | `{model}` | {effort} | reviewed this PR and reported findings |
 """
     )
 

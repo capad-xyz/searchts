@@ -229,7 +229,9 @@ def test_comment_has_token_and_no_em_dash() -> None:
     assert "## Summary" in body
     assert "### Findings" in body
     assert "<details>" in body
-    assert "Hare (GitHub App)" in body
+    assert "reviewer (Hare GitHub App)" in body
+    assert "| Role | Model | Effort | Purpose |" in body
+    assert "| reviewer (Hare GitHub App) | `nous:x` | low | reviewed this PR and reported findings |" in body
     assert hare_r1.REVIEW_SHAPE == "v2"
     assert "**Name**" not in body
     assert "**Purpose**" not in body
@@ -756,7 +758,7 @@ def test_probe_pins_asks_every_pin_and_names_the_dead_ones(monkeypatch, capsys) 
     monkeypatch.setenv("HARE_NOUS_EXTRA_MODEL", "")
     rc = hare_r1.probe_pins()
     out = capsys.readouterr().out
-    assert "minimax/minimax-m3.1-flash:free: answers" in out
+    assert "nvidia/nemotron-3-ultra-550b-a55b:free: answers" in out
     assert "google/gemma-4-31b-it:free: HTTP 404" in out
     assert rc == 1
     assert any("gemma" in m for m, _ in asked), "the probe must call the hop, not read a catalog"
@@ -828,7 +830,7 @@ def test_the_probe_sends_each_provider_the_options_production_sends(monkeypatch)
             {
                 "groq": [hare_r1.HARE_GROQ_DEFAULT],
                 "gemini": [hare_r1.HARE_GEMINI_DEFAULT.split(",")[0]],
-                "nous": [hare_r1.HARE_NOUS_DEFAULT.split(",")[0]],
+                "nous": hare_r1._csv_models("HARE_NOUS_MODEL", hare_r1.HARE_NOUS_DEFAULT),
                 "openrouter": [hare_r1.HARE_OR_DEFAULT.split(",")[0]],
                 "zen": hare_r1._csv_models("HARE_ZEN_MODEL", hare_r1.HARE_ZEN_DEFAULT),
             },
@@ -896,7 +898,7 @@ def test_the_extra_nous_pin_is_reachable_from_the_review_chain(monkeypatch) -> N
         hr._csv_models("HARE_NOUS_MODEL", hr.HARE_NOUS_DEFAULT)
         + hr._csv_models("HARE_NOUS_EXTRA_MODEL", hr.HARE_NOUS_EXTRA_DEFAULT)
     )
-    assert "reflection/beam-1.0-501b-a23b:free" in nous
+    assert nous == []  # Solar Mini 4.5 is catalog-listed but unprobed.
     assert "inclusionai/ling-3.0-flash-sante:free" not in nous
     # run() must build the same list the probe does, or the probe proves nothing.
     import inspect
@@ -1147,7 +1149,7 @@ def test_space_bunny_is_off_every_list_and_zen_has_no_free_hop() -> None:
     assert "stealth/space-bunny-alpha" not in hare_r1.HARE_OR_DEFAULT.split(",")
     assert "space-bunny-free" not in hare_r1.HARE_ZEN_DEFAULT.split(",")
     assert hare_r1.HARE_ZEN_DEFAULT == ""
-    assert hare_r1.HARE_NOUS_DEFAULT.split(",")[0] == "reflection/beam-1.0-501b-a23b:free"
+    assert hare_r1.HARE_NOUS_DEFAULT == ""
 
 
 def test_dead_hops_are_printed_on_success() -> None:
@@ -1803,35 +1805,19 @@ def test_csv_models_splits_and_override(monkeypatch: object) -> None:
     assert hare_r1._csv_models("HARE_OR_MODEL", "a, b ,c") == ["a", "b", "c"]
     monkeypatch.setenv("HARE_OR_MODEL", "only-one")  # type: ignore[attr-defined]
     assert hare_r1._csv_models("HARE_OR_MODEL", "a,b") == ["only-one"]
-    # Re-checked on 2026-10-20. The Nous list is Beam, Laguna S, Step 3.7,
-    # LongCat 2.5. Beam and Step 3.7 publish mandatory effort ladders; Laguna
-    # reasons with no dial; LongCat publishes no reasoning block and stays last.
-    # The old Step 5 and Ling pins are gone (paid and delisted). Lightning is
-    # off OpenRouter for the same no-dial reason, and MiniMax M3.1 leads it.
+    # The 2026-12-31 catalogs no longer list the old free Nous and OpenRouter
+    # pins. Keep the last proven OpenRouter hop first; catalog-only candidates
+    # follow it. Nous has no active default until its listed candidate is probed.
     or_list = hare_r1.HARE_OR_DEFAULT.split(",")
-    assert or_list[:2] == [
-        "minimax/minimax-m3.1-flash:free",
+    assert or_list == [
         "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "prime-intellect/intellect-4:free",
+        "z-ai/glm-5.3:free",
     ]
-    assert "nvidia/nemotron-3.5-lightning:free" not in or_list
-    assert not any("gemma" in m for m in or_list), "gemma 429'd on 2026-10-06"
-    assert not any("inkling" in m for m in or_list)
-    assert "nex-agi" not in hare_r1.HARE_OR_DEFAULT
-    # Laguna answers on Nous and 429s on OpenRouter, so it is on one list only.
-    assert any("laguna" in m for m in hare_r1.HARE_NOUS_DEFAULT.split(","))
-    assert not any("laguna" in m for m in or_list)
-    assert "poolside/laguna-s-2.1:free" not in or_list
-    # Not one model: diversity is data. Three here, and five providers in the chain.
-    assert len(or_list) >= 2
+    assert hare_r1.HARE_NOUS_DEFAULT == ""
     # No free Zen model answers from outside the OpenCode TUI, so the default is empty.
     assert hare_r1.HARE_ZEN_DEFAULT == ""
-    # Beam leads and LongCat is last behind every reasoning model.
-    assert hare_r1.HARE_NOUS_DEFAULT.split(",")[0] == "reflection/beam-1.0-501b-a23b:free"
-    assert hare_r1.HARE_NOUS_DEFAULT.endswith("meituan/longcat-2.5-preview:free")
-    assert hare_r1.HARE_NOUS_DEFAULT.index("stepfun/step-3.7-flash:free") < hare_r1.HARE_NOUS_DEFAULT.index(
-        "meituan/longcat-2.5-preview:free"
-    ), "a reasoning model sits behind the one non-reasoning pin"
-    assert hare_r1.HARE_NOUS_EXTRA_DEFAULT == "", "the ordered list already holds every free model worth running"
+    assert hare_r1.HARE_NOUS_EXTRA_DEFAULT == ""
 
 
 def test_short_fail_hides_provider_json() -> None:
@@ -2480,27 +2466,12 @@ def test_no_provider_that_cannot_bound_thinking_is_sent_a_budget() -> None:
         assert "max_tokens" not in json.dumps(opts), f"{provider} was sent a budget it cannot take"
 
 
-def test_a_non_reasoning_model_sits_behind_the_reasoning_ones() -> None:
-    """The chain order is the contract, and it now follows what the models can do.
-
-    Reasoning-capable hops go first and a model that publishes no reasoning at
-    all goes last. On Nous that means Beam, Laguna S and Step 3.7 sit ahead of
-    LongCat, which has no reasoning block. OpenRouter has no non-reasoning pin:
-    Lightning was dropped on 2026-10-20 because it publishes neither a ladder nor
-    a default, so it cannot be asked to stop thinking.
-    """
-    nous = hare_r1.HARE_NOUS_DEFAULT.split(",")
-    for reasoning_hop in (
-        "reflection/beam-1.0-501b-a23b:free",
-        "poolside/laguna-s-2.1:free",
-        "stepfun/step-3.7-flash:free",
-    ):
-        assert nous.index(reasoning_hop) < nous.index("meituan/longcat-2.5-preview:free")
+def test_unprobed_catalog_pins_stay_behind_the_proven_default() -> None:
+    """Catalog presence alone must not move an unprobed model ahead of the known hop."""
+    assert hare_r1.HARE_NOUS_DEFAULT == ""
     or_list = hare_r1.HARE_OR_DEFAULT.split(",")
-    assert "nvidia/nemotron-3.5-lightning:free" not in or_list
-    assert or_list.index("nvidia/nemotron-3-ultra-550b-a55b:free") < or_list.index(
-        "nvidia/nemotron-3-super-120b-a12b:free"
-    )
+    assert or_list[0] == "nvidia/nemotron-3-ultra-550b-a55b:free"
+    assert or_list[1:] == ["prime-intellect/intellect-4:free", "z-ai/glm-5.3:free"]
 
 
 def test_reasoning_off_is_a_shape_each_provider_actually_has() -> None:

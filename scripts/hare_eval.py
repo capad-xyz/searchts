@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Hare's eval: old PRs with known answers, run through each provider with
-reasoning off and on. Posts nothing anywhere.
+"""Hare's eval: old PRs with known answers, run through selected provider
+models using explicit reasoning modes. Posts nothing anywhere.
 
 Modes are `off`, `effort`, `budget` and `max`. `off` turns reasoning off. `max`
 is the production request: each hop asks its own model for the strongest effort
@@ -459,6 +459,32 @@ def summarize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def render_models(rows: list[dict[str, Any]]) -> str:
+    """One standard Models row per provider/model/request mode and graph mode."""
+    efforts = {"off": "off", "effort": "high", "budget": "high", "max": "max"}
+    models = sorted(
+        {
+            (str(r["provider"]), str(r["model"]), str(r["mode"]), str(r.get("graph", "off")))
+            for r in rows
+            if r.get("provider") not in (None, "-") and r.get("model") not in (None, "-")
+        }
+    )
+    lines = [
+        "## Models",
+        "",
+        "Effort is the eval request mode: `off` disables reasoning, `max` asks for the model's strongest published level, and `high` uses the effort or budget request shape shown in Purpose.",
+        "",
+        "| Role | Model | Effort | Purpose |",
+        "| --- | --- | --- | --- |",
+    ]
+    if not models:
+        lines.append("| ran | none, scripts/hare_eval.py | n/a | built the deterministic report; no model calls ran |")
+    for provider, model, mode, graph in models:
+        purpose = f"reviewed historical PR cases with the {mode} request shape and graph {graph}; scoring was deterministic"
+        lines.append(f"| reviewer | `{provider}:{model}` | {efforts.get(mode, mode)} | {purpose} |")
+    return "\n".join(lines)
+
+
 def render(rows: list[dict[str, Any]], cases: list[dict[str, Any]], built: str) -> str:
     def cell(v: Any) -> str:
         return "-" if v is None else str(v)
@@ -466,17 +492,21 @@ def render(rows: list[dict[str, Any]], cases: list[dict[str, Any]], built: str) 
     lines = [
         f"# Hare eval, {built}",
         "",
-        "Old PRs with confirmed issues, each provider's first model, thinking off and on. Built by "
+        "Old PRs with confirmed issues, each selected provider model, and the requested reasoning modes and graph settings. Built by "
         "`scripts/hare_eval.py` in `.github/workflows/hare-eval.yml`; nothing was posted. Each cell is one run, so treat "
         "a difference of one or two catches as noise. The answer key is `docs/hare-eval-cases.json`. A real finding on a PR "
         "judged clean is usually a false alarm, but it may be something every reviewer missed, so check those by hand. "
         "Catches count over answered runs only; a run with no answer (rate limit, quota, too large, timeout) is listed "
         "under Errors, not counted as a miss.",
         "",
-        "Thinking modes: `off` asks the model not to reason, `max` asks each model for the "
-        "strongest effort level it publishes with the thinking budget bounded, and `on` is the "
-        "same request with no bound. Every answer is written under the raw directory the run "
+        "Reasoning modes: `off` disables reasoning, `effort` sends the high effort shape, "
+        "`budget` sends the bounded token-budget shape, and `max` asks each model for its "
+        "strongest published level. Every answer is written under the raw directory the run "
         "names, so a row here can be checked against what the model actually said.",
+        "",
+        render_models(rows),
+        "",
+        "## Results",
         "",
         "| Provider | Model | Thinking | Graph | Answered | Caught as real | Caught at all | Reals on clean PRs (check by hand) | Median s | Median reasoning tokens | Caps that fired |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
