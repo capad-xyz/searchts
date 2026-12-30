@@ -76,10 +76,23 @@ def test_appends_to_existing_file_without_block(tmp_path):
     assert BEGIN in text
 
 
-def test_known_old_is_the_403_sentence():
-    assert len(OLD_RULES) == 1
+def test_known_olds_include_the_403_sentence_and_the_url_only_rule():
+    assert len(OLD_RULES) == 2
     assert "bot-challenge" in OLD_RULES[0]
     assert "Do not start with a plain fetch" not in OLD_RULES[0]
+    assert "When the user asks what a URL says" in OLD_RULES[1]
+
+
+def test_refresh_replaces_the_url_only_rule(tmp_path):
+    home = tmp_path / "home"
+    (home / ".claude").mkdir(parents=True)
+    path = home / ".claude" / "CLAUDE.md"
+    path.write_text("# prefs\n\n" + OLD_RULES[1], encoding="utf-8")
+    actions = refresh_known_rules(home=home, log=lambda _: None)
+    text = path.read_text(encoding="utf-8")
+    assert actions == [str(path)]
+    assert "`web_search`" in text
+    assert "what a URL says" in text
 
 
 def test_refresh_replaces_known_old_and_keeps_the_rest(tmp_path):
