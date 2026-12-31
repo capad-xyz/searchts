@@ -46,16 +46,58 @@ def test_run_builds_the_real_prompt_and_asks_each_provider_in_both_modes(monkeyp
         return json.dumps({"summary": "s", "findings": [{"sev": "real", "path": "scripts/a.py", "line": 41, "issue": "streams nothing, holds it in memory"}]})
 
     monkeypatch.setattr(hare_r1, "github_api", api)
-    rows = hare_eval.run([CASE, CLEAN], ["openrouter", "groq"], ["off", "on"], {"openrouter": "k1", "groq": "k2"}, "t", "o", "r", call=call, pause=lambda s: None)
-    assert len(rows) == 8 and {r["mode"] for r in rows} == {"off", "on"}
+    rows = hare_eval.run([CASE, CLEAN], ["openrouter", "groq"], ["off", "max"], {"openrouter": "k1", "groq": "k2"}, "t", "o", "r", call=call, pause=lambda s: None)
+    assert len(rows) == 8 and {r["mode"] for r in rows} == {"off", "max"}
     assert {r["provider"] for r in rows} == {"openrouter", "groq"}
     first = next(r for r in rows if r["case"] == "c1")
     assert first["caught"] == ["real", ""] and not first["error"]
     assert any(opts != calls[0][1] for _, opts in calls)  # thinking on changes what is sent
     md = hare_eval.render(rows, [CASE, CLEAN], "2026-10-05")
     assert "| openrouter |" in md and "reads a whole log (x)" in md and "\u2014" not in md
+    assert "## Models" in md and "## Results" in md
+    assert "| Role | Model | Effort | Purpose |" in md
+    assert "| reviewer | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | off | reviewed historical PR cases with the off request shape and graph off; scoring was deterministic |" in md
     s = {(x["provider"], x["mode"]): x for x in hare_eval.summarize(rows)}
-    assert s[("groq", "on")]["caught_real"] == 1 and s[("groq", "on")]["false_reals"] == 1
+    assert s[("groq", "max")]["caught_real"] == 1 and s[("groq", "max")]["false_reals"] == 1
+
+
+def test_model_tables_follow_the_contribution_standard_and_handle_no_calls() -> None:
+    models = hare_eval.render_models([
+        {"provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "mode": "max", "graph": "on"},
+        {"provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "mode": "effort", "graph": "off"},
+    ])
+    assert "| Role | Model | Effort | Purpose |" in models
+    assert "| reviewer | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | max |" in models
+    assert "| reviewer | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` | high |" in models
+    assert "not always the strongest level" in models
+    assert "falls back to the high effort shape" in models
+    assert "no control where it cannot be disabled" in models
+    empty = hare_eval.render_models([])
+    assert "| ran | none, scripts/hare_eval.py | n/a | built the deterministic report; no model calls ran |" in empty
+
+
+def test_a_provider_with_an_empty_default_model_is_skipped_not_called(monkeypatch) -> None:
+    monkeypatch.setattr(hare_r1, "github_api", _gh)
+    asked: list[tuple[str, str]] = []
+
+    def call(base, key, model, messages, opts, timeout=0):
+        asked.append((base, model))
+        return json.dumps({"summary": "s", "findings": []})
+
+    assert hare_eval.first_model("nous") == ""
+    rows = hare_eval.run(
+        [CASE], ["nous", "groq"], ["off", "max"], {"nous": "nk", "groq": "gk"}, "t", "o", "r",
+        call=call, pause=lambda s: None,
+    )
+    assert len(rows) == 2 and {r["provider"] for r in rows} == {"groq"}
+    assert [model for _, model in asked] == [hare_r1.HARE_GROQ_DEFAULT, hare_r1.HARE_GROQ_DEFAULT]
+    asked.clear()
+    rows = hare_eval.run(
+        [CASE], ["nous"], ["off"], {"nous": "nk"}, "t", "o", "r",
+        call=call, pause=lambda s: None, models={"nous": "upstage/solar-mini-4-5:free"},
+    )
+    assert len(rows) == 1 and rows[0]["provider"] == "nous" and rows[0]["model"] == "upstage/solar-mini-4-5:free"
+    assert asked == [(hare_r1.NOUS_BASE, "upstage/solar-mini-4-5:free")]
 
 
 def test_a_failed_case_or_call_is_reported_not_fatal(monkeypatch) -> None:
@@ -112,7 +154,7 @@ def test_a_rate_limit_waits_a_daily_quota_stops_and_a_deadline_still_reports(mon
         asked.append(model)
         raise RuntimeError("HTTP 429: Rate limit exceeded: free-models-per-day")
 
-    rows = hare_eval.run([CASE, CLEAN], ["openrouter"], ["off", "on"], {"openrouter": "k"}, "t", "o", "r", call=out_for_today, pause=lambda s: None)
+    rows = hare_eval.run([CASE, CLEAN], ["openrouter"], ["off", "max"], {"openrouter": "k"}, "t", "o", "r", call=out_for_today, pause=lambda s: None)
     assert len(asked) == 1 and len(rows) == 4  # asked once; the other three runs are skipped, not retried
     assert all(r["error"].startswith("daily quota") for r in rows)
 

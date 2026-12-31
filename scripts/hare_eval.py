@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Hare's eval: old PRs with known answers, run through each provider with
-reasoning off and on. Posts nothing anywhere.
+"""Hare's eval: old PRs with known answers, run through selected provider
+models using explicit reasoning modes. Posts nothing anywhere.
 
-Modes are `off`, `effort`, `budget` and `max`. `off` turns reasoning off. `max`
-is the production request: each hop asks its own model for the strongest effort
-level it publishes, bounded by the token budget on the gateways that take one.
-`effort` and `budget` force one shape each, because a gateway takes `effort` or
-`max_tokens` and not both, so that pair is what separates "this gateway honours
-the budget" from "this gateway honours the effort". Every run keeps its raw
-answer under `--raw-dir` so a row in the report can be checked against what the
-model said.
+Modes are `off`, `effort`, `budget` and `max`. `off` asks for reasoning off
+where supported and sends no control where it cannot be disabled. `effort` and
+`budget` force one bounded shape each: high effort clamped to the model's
+published levels, or a token budget where the model supports one and otherwise
+the high effort shape. `max` mirrors production: the model's catalog default
+effort when published, otherwise the provider fallback level. Every run keeps
+its raw answer under `--raw-dir` so a row in the report can be checked against
+what the model said.
 
 Each review is built the way hare_r1 builds one: SYSTEM, build_user, the PR's
 diff at the commit that was reviewed, AGENTS.md at that commit and HARE.md at
@@ -68,14 +68,12 @@ CHECKS_TXT = (
     "Verdict lines. Do not judge CI or tell anyone to wait for it."
 )
 LINE_SLACK = 25
-# `off` is the only mode that asks a model not to reason. `on` and `max` both
-# ask for the model's own strongest published level; `max` additionally carries
-# the reasoning budget, so the pair measures the bound rather than reasoning.
+# `off` asks for reasoning off where supported. `effort` and `budget` are the
+# two bounded shapes, measured apart because the docs are silent on sending both
+# and the first proof run found the token budget returning nothing. `max` is
+# production: the model's catalog default effort when published, otherwise the
+# provider fallback level, with no reasoning budget.
 MODES = ("off", "effort", "budget", "max")
-# `off` asks a model not to reason. `effort` and `budget` are the two bounded
-# shapes, measured apart because the docs are silent on sending both and the
-# first proof run found the token budget returning nothing. `max` is production:
-# each model's own strongest published level, with the budget where it takes one.
 MODE_LEVEL = {"off": "none", "effort": "high", "budget": "high", "max": ""}
 MODE_SHAPE = {"off": "auto", "effort": "effort", "budget": "budget", "max": "auto"}
 
@@ -308,7 +306,8 @@ def run(
     # `models` picks the exact slug per provider. Without it the eval takes each
     # provider's first pin, which is one dead pin away from an empty column:
     # a run where the head of a chain 400s everywhere proves nothing about the
-    # other hops behind it.
+    # other hops behind it. A provider with no pin and no override has no model,
+    # so it is left out of the chain rather than called with an empty slug.
     picked = {p: (models or {}).get(p) or first_model(p) for p in PROVIDERS}
     rows: list[dict[str, Any]] = []
     started = clock()
@@ -328,7 +327,7 @@ def run(
         for mode, graph in [(m, g) for m in modes for g in graphs]:
             chain = hare_r1.build_provider_chain(
                 {p: keys.get(p, "") if p in providers else "" for p in PROVIDERS},
-                {p: [picked[p]] if p in providers else [] for p in PROVIDERS},
+                {p: [picked[p]] if p in providers and picked[p] else [] for p in PROVIDERS},
                 caps=caps,
                 catalog=catalog,
                 level=MODE_LEVEL.get(mode, ""),
@@ -459,6 +458,35 @@ def summarize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def render_models(rows: list[dict[str, Any]]) -> str:
+    """One standard Models row per provider/model/request mode and graph mode."""
+    efforts = {"off": "off", "effort": "high", "budget": "high", "max": "max"}
+    models = sorted(
+        {
+            (str(r["provider"]), str(r["model"]), str(r["mode"]), str(r.get("graph", "off")))
+            for r in rows
+            if r.get("provider") not in (None, "-") and r.get("model") not in (None, "-")
+        }
+    )
+    lines = [
+        "## Models",
+        "",
+        "Effort is the eval request mode. `off` asks for reasoning off where supported and sends no control where it cannot be disabled (Gemini). "
+        "`effort` sends the high effort shape, clamped to the model's published levels. "
+        "`budget` sends a token budget where the model supports `reasoning.max_tokens` and otherwise falls back to the high effort shape. "
+        "`max` sends the model's catalog default effort when published, otherwise the provider fallback level, so it is not always the strongest level.",
+        "",
+        "| Role | Model | Effort | Purpose |",
+        "| --- | --- | --- | --- |",
+    ]
+    if not models:
+        lines.append("| ran | none, scripts/hare_eval.py | n/a | built the deterministic report; no model calls ran |")
+    for provider, model, mode, graph in models:
+        purpose = f"reviewed historical PR cases with the {mode} request shape and graph {graph}; scoring was deterministic"
+        lines.append(f"| reviewer | `{provider}:{model}` | {efforts.get(mode, mode)} | {purpose} |")
+    return "\n".join(lines)
+
+
 def render(rows: list[dict[str, Any]], cases: list[dict[str, Any]], built: str) -> str:
     def cell(v: Any) -> str:
         return "-" if v is None else str(v)
@@ -466,17 +494,22 @@ def render(rows: list[dict[str, Any]], cases: list[dict[str, Any]], built: str) 
     lines = [
         f"# Hare eval, {built}",
         "",
-        "Old PRs with confirmed issues, each provider's first model, thinking off and on. Built by "
+        "Old PRs with confirmed issues, each selected provider model, and the requested reasoning modes and graph settings. Built by "
         "`scripts/hare_eval.py` in `.github/workflows/hare-eval.yml`; nothing was posted. Each cell is one run, so treat "
         "a difference of one or two catches as noise. The answer key is `docs/hare-eval-cases.json`. A real finding on a PR "
         "judged clean is usually a false alarm, but it may be something every reviewer missed, so check those by hand. "
         "Catches count over answered runs only; a run with no answer (rate limit, quota, too large, timeout) is listed "
         "under Errors, not counted as a miss.",
         "",
-        "Thinking modes: `off` asks the model not to reason, `max` asks each model for the "
-        "strongest effort level it publishes with the thinking budget bounded, and `on` is the "
-        "same request with no bound. Every answer is written under the raw directory the run "
-        "names, so a row here can be checked against what the model actually said.",
+        "Reasoning modes: `off` asks for reasoning off where supported and sends no control where it cannot be disabled (Gemini); "
+        "`effort` sends the high effort shape clamped to the model's published levels; "
+        "`budget` sends a token budget where the model supports `reasoning.max_tokens` and otherwise falls back to the high effort shape; "
+        "`max` sends the model's catalog default effort when published, otherwise the provider fallback level. "
+        "Every answer is written under the raw directory the run names, so a row here can be checked against what the model actually said.",
+        "",
+        render_models(rows),
+        "",
+        "## Results",
         "",
         "| Provider | Model | Thinking | Graph | Answered | Caught as real | Caught at all | Reals on clean PRs (check by hand) | Median s | Median reasoning tokens | Caps that fired |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

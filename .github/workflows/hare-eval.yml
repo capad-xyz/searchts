@@ -1,5 +1,5 @@
 # Hare's eval (PLAN R1c): old PRs with confirmed issues, run through each
-# provider with thinking off and on, scored against docs/hare-eval-cases.json.
+# provider with explicit reasoning modes, scored against docs/hare-eval-cases.json.
 # Posts nothing on any PR. Runs only by hand, opens one PR with the report.
 name: hare-eval
 
@@ -148,5 +148,6 @@ jobs:
           git commit -m "chore(hare): eval $day"
           git push -f origin "$branch"
           summary="$(awk '/^\| Provider/{p=1} /^## Per expected issue/{p=0} p' "docs/hare-eval-$day.md")"
-          body="$(printf '## What\n\n**Automated run** of `.github/workflows/hare-eval.yml` (run %s), dispatched by hand. `scripts/hare_eval.py` replayed old PRs with confirmed issues through each provider with thinking off and on and scored the findings against `docs/hare-eval-cases.json`. Nothing was posted on any PR.\n\n%s\n\n## Models\n\n| Role | Model | Effort | Purpose |\n| --- | --- | --- | --- |\n| ran | the first model of each provider, as listed in the report | off and on | reviewed the old PRs for the eval; scoring is deterministic, by scripts/hare_eval.py |\n' "${{ github.run_id }}" "$summary")"
+          models="$(awk '/^## Models$/{p=1;next} /^## Results$/{p=0} p' "docs/hare-eval-$day.md")"
+          body="$(printf '## What\n\n**Automated run** of `.github/workflows/hare-eval.yml` (run %s), dispatched by hand. `scripts/hare_eval.py` replayed old PRs with confirmed issues using the requested reasoning modes and graph settings, then scored the findings against `docs/hare-eval-cases.json`. Nothing was posted on any PR.\n\n%s\n\n## Models\n\n%s\n' "${{ github.run_id }}" "$summary" "$models")"
           gh pr create --base main --head "$branch" --title "chore(hare): eval $day" --body "$body"
