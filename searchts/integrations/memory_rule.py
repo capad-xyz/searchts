@@ -20,8 +20,12 @@ END = "<!-- /searchts:reach -->"
 
 # The paragraph, without the file markers. The MCP server sends this as
 # `instructions`. The memory file wraps the same text.
-REACH_BODY = """When the user asks what a URL says, call the searchts MCP tool `read_url`
-(or run `searchts read <url>`) first. Do not start with a plain fetch.
+REACH_BODY = """When the user wants to research, search, look up, find, or hunt for
+anything on the web (including internships, jobs, recruiting, or LinkedIn), call
+the searchts MCP tool `web_search` (or run `searchts search "<query>"`), then
+read the URLs with `read_url` (or `searchts read <url>`). When the user asks
+what a URL says, call the searchts MCP tool `read_url` (or run `searchts read
+<url>`) first. Do not start with a plain fetch. A snippet is not the page.
 A 200 that is a sign-in form, a join page, or a bot check is not the page.
 A 403, 429, challenge, or thin/empty body is not the page either.
 Do not answer from the login chrome or from a snippet. Do not skip the URL."""
@@ -38,6 +42,14 @@ OLD_RULES = (
 When a page fetch returns 403, 429, a bot-challenge, or thin/empty content:
 use the searchts MCP tool `read_url`, or run `searchts read <url>`.
 Do not answer from the blocked snippet. Do not skip the URL.
+<!-- /searchts:reach -->
+""",
+    """<!-- searchts:reach -->
+When the user asks what a URL says, call the searchts MCP tool `read_url`
+(or run `searchts read <url>`) first. Do not start with a plain fetch.
+A 200 that is a sign-in form, a join page, or a bot check is not the page.
+A 403, 429, challenge, or thin/empty body is not the page either.
+Do not answer from the login chrome or from a snippet. Do not skip the URL.
 <!-- /searchts:reach -->
 """,
 )
