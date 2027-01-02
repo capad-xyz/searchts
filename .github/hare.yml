@@ -1,0 +1,17 @@
+version: 1
+rules:
+  files: [HARE.md, AGENTS.md]
+review:
+  owners: [capad-xyz]
+  marker_profile: legacy-searchts-v1
+tests:
+  runtime:
+    python: "3.11"
+  setup:
+    - [python3, -m, pip, install, --retries, "10", "--timeout", "60", -c, constraints.txt, -e, ".[dev,mcp]"]
+  run: [python3, -m, pytest, -q]
+  setup_timeout_seconds: 600
+  timeout_seconds: 600
+ledger:
+  dir: docs
+  rules_file: HARE.md
