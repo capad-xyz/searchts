@@ -24,7 +24,7 @@ publicsuffixlist==1.1.2.20261023
 # Base since #442 (were the [mcp], [browser] and [cookies] extras).
 # P2.3: SDK 2.x (FastMCP -> MCPServer).
 mcp==2.0.0
-patchright==1.64.2
+patchright==1.64.4
 browser-cookie3==0.20.1
 imageio-ffmpeg==0.6.0
 
