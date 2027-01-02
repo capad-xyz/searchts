@@ -448,6 +448,27 @@ def test_no_sha_means_no_fetch(monkeypatch, tmp_path, capsys) -> None:
     assert "no head sha" in capsys.readouterr().out
 
 
+def test_the_install_target_is_absolute_inside_the_head_tree(monkeypatch, tmp_path) -> None:
+    """pip runs with cwd inside the head tree, so `-e .hare-head/<sha>[dev]` was
+    resolved from inside itself and rejected as not a valid editable requirement."""
+    root = _head_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    seen: list[list[str]] = []
+
+    class Done:
+        def __init__(self, code: int) -> None:
+            self.returncode, self.stdout, self.stderr = code, "", ""
+
+    def fake_run(argv, **kw):
+        seen.append(list(argv))
+        return Done(1 if "-c" in argv else 0)
+
+    monkeypatch.setattr(hare_r1.subprocess, "run", fake_run)
+    assert hare_r1.ensure_env("head") == ""
+    install = seen[-1]
+    assert install[install.index("-e") + 1] == f"{root.resolve()}[dev]"
+
+
 def test_the_head_tree_is_not_a_thing_anyone_commits() -> None:
     gitignore = (Path(__file__).resolve().parents[1] / ".gitignore").read_text(encoding="utf-8")
     assert ".hare-head/" in gitignore

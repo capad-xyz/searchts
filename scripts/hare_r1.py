@@ -2440,7 +2440,9 @@ def ensure_env(root: str, timeout: int = 0) -> str:
     never raised: a review with no test run still posts, and the note says the
     run did not happen rather than implying it passed.
     """
-    base = Path(root)
+    # Resolve against our cwd before the subprocess runs inside the tree: pip
+    # gets cwd=str(base), so a relative root would be looked up inside itself.
+    base = Path(root).resolve()
     probe = subprocess.run(  # noqa: S603 - fixed argv, no shell
         [sys.executable, "-c", "import pytest, searchts"],
         cwd=str(base), capture_output=True, text=True, timeout=60,
